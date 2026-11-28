@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Moteur de codes Roblox Lua</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f6fb;--card:#fff;--tx:#1a1f2e;--mut:#667;--bd:#dde2ee;--ac:#2a7fff;--code:#10162a;--ct:#d7e3ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1220;--card:#171d31;--tx:#e8ecf8;--mut:#9aa3bd;--bd:#2a324d;--ac:#4d9bff;--code:#0a0e1c;--ct:#d7e3ff}}
+:root[data-theme="dark"]{--bg:#0e1220;--card:#171d31;--tx:#e8ecf8;--mut:#9aa3bd;--bd:#2a324d;--ac:#4d9bff;--code:#0a0e1c;--ct:#d7e3ff}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:20px 16px 8px;max-width:900px;margin:auto}
+h1{margin:0 0 4px;font-size:1.5rem}p.s{margin:0 0 14px;color:var(--mut);font-size:.9rem}
+.bar{display:flex;gap:8px}
+input{flex:1;padding:13px 16px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:1rem;min-width:0}
+input:focus{outline:2px solid var(--ac)}
+button{font:inherit;cursor:pointer}
+.tb{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;padding:0 14px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:12px 16px;max-width:900px;margin:auto;scrollbar-width:none}
+.chip{white-space:nowrap;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:99px;padding:6px 13px;font-size:.85rem}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+main{max-width:900px;margin:auto;padding:0 16px 40px;display:grid;gap:12px}
+.cnt{color:var(--mut);font-size:.85rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;overflow:hidden}
+.ch{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px}
+.ch b{display:block}.ch small{color:var(--ac);font-weight:600}
+.cp{border:1px solid var(--bd);background:transparent;color:var(--tx);border-radius:8px;padding:5px 11px;font-size:.8rem}
+pre{margin:0;padding:14px;background:var(--code);color:var(--ct);overflow-x:auto;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace}
+mark{background:#ffd54a;color:#000;border-radius:3px}
+.no{text-align:center;color:var(--mut);padding:40px 0}
+</style>
+</head>
+<body>
+<header>
+<h1>🔎 Codes Roblox Lua</h1>
+<p class="s">Cherche un code pour Roblox Studio : « leaderstats », « raycast », « sauvegarde »…</p>
+<div class="bar"><input id="q" type="search" placeholder="Rechercher un code…" autocomplete="off"><button class="tb" id="th" title="Thème">🌓</button></div>
+</header>
+<div class="chips" id="chips"></div>
+<main><div class="cnt" id="cnt"></div><div id="list" style="display:grid;gap:12px"></div></main>
+<script>
+const D=[
+["Bases","Variables et calculs","variable local nombre addition coins vitesse",`local vitesse = 16
+local coins = 100
+coins += 50
+print(coins) -- Affiche 150`],
+["Bases","Condition if / else","si sinon comparer",`if coins >= 100 then
+    print("Achat possible !")
+else
+    print("Pas assez")
+end`],
+["Bases","Boucles for et while","répéter compteur attendre",`for i = 1, 5 do
+    print(i)
+end
+
+while true do
+    task.wait(1)
+end`],
+["Bases","Fonction avec return","function retour add",`local function add(a, b)
+    return a + b
+end
+print(add(5, 8)) -- 13`],
+["Bases","Tables : parcourir (ipairs / pairs)","tableau inventaire liste dictionnaire",`local inventory = {"Épée", "Bouclier", "Potion"}
+for i, item in ipairs(inventory) do
+    print(i, item)
+end
+
+local stats = {kills = 0, deaths = 0}
+for k, v in pairs(stats) do
+    print(k, v)
+end`],
+["Objets","Créer une Part","instance new part bloc",`local part = Instance.new("Part")
+part.Size = Vector3.new(4, 1, 4)
+part.Position = Vector3.new(0, 10, 0)
+part.Anchored = true
+part.Parent = workspace`],
+["Objets","Cloner un objet","clone copier model",`local model = game.ReplicatedStorage.MonModele
+local clone = model:Clone()
+clone.Parent = workspace
+clone:SetPrimaryPartCFrame(CFrame.new(0, 10, 0))
+clone.Name = "MonClone"
+clone:SetAttribute("Vivant", true)`],
+["Objets","Supprimer un objet (Destroy)","destroy retirer outil tool backpack",`local function removeTool(player)
+    for _, tool in ipairs(player.Backpack:GetChildren()) do
+        if tool.Name == "Tool" then
+            tool:Destroy()
+        end
+    end
+end`],
+["Objets","Donner un outil au joueur","give tool backpack",`local template = workspace.Tools.Tool
+
+local function giveTool(player)
+    local tool = template:Clone()
+    tool.Parent = player.Backpack
+end`],
+["Objets","Modifier toutes les parts d'une zone","workspace zone getchildren neon couleur matériau",`local zone = workspace.Zone
+for _, part in ipairs(zone:GetChildren()) do
+    if part:IsA("BasePart") then
+        part.Material = Enum.Material.Neon
+        part.Color = Color3.fromRGB(0, 170, 255)
+    end
+end`],
+["Objets","Faire apparaître une pièce ramassable","spawn coin pièce ramasser",`local function spawnCoin(pos)
+    local coin = game.ReplicatedStorage.Coin:Clone()
+    coin.Parent = workspace
+    coin.Position = pos
+    coin.Touched:Connect(function(hit)
+        local hum = hit.Parent:FindFirstChild("Humanoid")
+        if hum then
+            local plr = game.Players:GetPlayerFromCharacter(hit.Parent)
+            coin:Destroy()
+            if plr then plr.leaderstats.Coins.Value += 1 end
+        end
+    end)
+end`],
+["Événements","Touched (toucher une part)","touch collision hit humanoid",`local part = script.Parent
+part.Touched:Connect(function(hit)
+    if hit.Parent:FindFirstChild("Humanoid") then
+        print("Touché !")
+    end
+end)`],
+["Événements","Un joueur arrive / part","playeradded playerremoving connexion rejoindre",`game.Players.PlayerAdded:Connect(function(player)
+    print(player.Name .. " s'est connecté !")
+end)
+
+game.Players.PlayerRemoving:Connect(function(player)
+    print(player.Name .. " est parti")
+end)`],
+["Événements","Coroutines (tâches parallèles)","task spawn wait parallèle thread",`local function AttendreEtFaire()
+    print("Début")
+    task.wait(2)
+    print("Fin après 2 secondes")
+end
+
+task.spawn(AttendreEtFaire)
+print("Script continue...")`],
+["Événements","Debounce avec task.delay","anti spam délai bouton",`local Debounce = {}
+
+local function onButtonPressed(player)
+    if Debounce[player] then return end
+    Debounce[player] = true
+    -- Action ici
+    task.delay(2, function()
+        Debounce[player] = nil
+    end)
+end`],
+["Événements","Cooldown avec tick()","temps recharge compétence",`local cooldowns = {}
+local COOLDOWN_TIME = 5
+
+local function canUse(player)
+    local now = tick()
+    local last = cooldowns[player.UserId]
+    if last and now - last < COOLDOWN_TIME then
+        return false
+    end
+    cooldowns[player.UserId] = now
+    return true
+end`],
+["Joueurs","Leaderstats (classement)","leaderboard stats coins score intvalue",`game.Players.PlayerAdded:Connect(function(player)
+    local leaderstats = Instance.new("Folder")
+    leaderstats.Name = "leaderstats"
+    leaderstats.Parent = player
+
+    local coins = Instance.new("IntValue")
+    coins.Name = "Coins"
+    coins.Value = 0
+    coins.Parent = leaderstats
+end)`],
+["Joueurs","Équipes (Teams)","team rouge bleu équipe",`local Teams = game:GetService("Teams")
+
+local function setTeam(player, teamName)
+    local team = Teams:FindFirstChild(teamName)
+    if team then
+        player.Team = team
+    end
+end`],
+["Joueurs","Téléporter un joueur","teleport place zone",`local TeleportService = game:GetService("TeleportService")
+
+local function TeleportPlayer(player, placeId)
+    TeleportService:Teleport(placeId, player)
+end`],
+["Joueurs","Dash (BodyVelocity)","compétence ability vitesse boost",`local function UseAbility(player, ability)
+    if ability == "Dash" then
+        local root = player.Character.HumanoidRootPart
+        local bv = Instance.new("BodyVelocity")
+        bv.MaxForce = Vector3.new(1e5, 1e5, 1e5)
+        bv.Velocity = root.CFrame.LookVector * 100
+        bv.Parent = root
+        game.Debris:AddItem(bv, 0.2)
+    end
+end`],
+["RemoteEvents","RemoteEvent côté serveur","remote event serveur script fireclient onserverevent",`local RS = game:GetService("ReplicatedStorage")
+local RemoteEvent = RS:WaitForChild("MonEvent")
+
+RemoteEvent.OnServerEvent:Connect(function(player, data)
+    print(player.Name, data)
+end)`],
+["RemoteEvents","RemoteEvent côté client","remote event client localscript fireserver",`local RS = game:GetService("ReplicatedStorage")
+local RemoteEvent = RS:WaitForChild("MonEvent")
+
+RemoteEvent:FireServer("Bonjour !")`],
+["RemoteEvents","Serveur → client (FireClient)","fireclient fireallclients envoyer",`RemoteEvent:FireClient(player, "Bienvenue !")
+
+-- à tous les joueurs
+RemoteEvent:FireAllClients("Nouvelle manche !")
+
+-- côté client
+RemoteEvent.OnClientEvent:Connect(function(data)
+    print("Donnée reçue : " .. data)
+end)`],
+["RemoteEvents","RemoteFunction (réponse)","invoke onserverinvoke demander données",`-- Serveur
+local RF = game.ReplicatedStorage:WaitForChild("GetData")
+RF.OnServerInvoke = function(player, arg)
+    return {
+        Coins = player.leaderstats.Coins.Value,
+        Level = player.leaderstats.Level.Value
+    }
+end
+
+-- Client
+local result = RF:InvokeServer()
+print(result.Coins)`],
+["RemoteEvents","Chat : envoyer à tous les autres joueurs","message chat communication",`RemoteEvent.OnServerEvent:Connect(function(player, message)
+    if #message > 200 then return end
+    for _, plr in ipairs(game.Players:GetPlayers()) do
+        if plr ~= player then
+            RemoteEvent:FireClient(plr, player.Name .. ": " .. message)
+        end
+    end
+end)`],
+["DataStore","Sauvegarder (SetAsync + pcall)","datastore save sauvegarde données",`local DataStoreService = game:GetService("DataStoreService")
+local store = DataStoreService:GetDataStore("MonJeu")
+
+local function savePlayer(player)
+    local data = {
+        Coins = player.leaderstats.Coins.Value,
+        Level = player.leaderstats.Level.Value
+    }
+    local success, err = pcall(function()
+        store:SetAsync(tostring(player.UserId), data)
+    end)
+    if not success then warn("Erreur :", err) end
+end
+
+game.Players.PlayerRemoving:Connect(savePlayer)`],
+["DataStore","Charger des données (GetAsync)","datastore load charger lire",`local success, data = pcall(function()
+    return store:GetAsync(tostring(player.UserId))
+end)
+if success and data then
+    player.leaderstats.Coins.Value = data.Coins
+end`],
+["DataStore","UpdateAsync (sécurisé)","update datastore ajouter coins",`local success, err = pcall(function()
+    return store:UpdateAsync(player.UserId, function(data)
+        local coins = data and data.Coins or 0
+        return {Coins = coins + 100}
+    end)
+end)
+if not success then warn(err) end`],
+["DataStore","Classement global (OrderedDataStore)","top classement global leaderboard",`local ds = DataStoreService:GetOrderedDataStore("TopCoins")
+
+local function addScore(player, score)
+    local key = tostring(player.UserId)
+    local current = ds:GetAsync(key) or 0
+    ds:SetAsync(key, math.max(score, current))
+end
+
+local function getTop()
+    return ds:GetSortedAsync(false, 10):GetCurrentPage()
+end`],
+["Physique","Propriétés physiques d'une Part","anchored velocity cframe rotation",`local part = Instance.new("Part")
+part.Size = Vector3.new(4, 1, 1)
+part.Anchored = false
+part.CFrame = CFrame.new(0, 10, 0) * CFrame.Angles(math.rad(45), 0, 0)
+part.Parent = workspace
+part.Velocity = Vector3.new(0, 50, 0)`],
+["Physique","Raycast (détection)","ray raycasting caméra viser toucher",`local origin = workspace.CurrentCamera.CFrame.Position
+local direction = workspace.CurrentCamera.CFrame.LookVector * 100
+local params = RaycastParams.new()
+params.FilterType = Enum.RaycastFilterType.Exclude
+params.FilterDescendantsInstances = {workspace.Ignore}
+
+local result = workspace:Raycast(origin, direction, params)
+if result then
+    print("Objet touché :", result.Instance.Name)
+end`],
+["Physique","Dégâts (hitbox & TakeDamage)","combat damage vie humanoid kills",`local DAMAGE = 25
+
+local function onHit(attacker, target)
+    if target and target:FindFirstChild("Humanoid") then
+        target.Humanoid:TakeDamage(DAMAGE)
+        attacker.leaderstats.Kills.Value += 1
+    end
+end`],
+["Interface","TweenService (animer une GUI)","tween ui animation frame position",`local TweenService = game:GetService("TweenService")
+local frame = script.Parent
+
+local info = TweenInfo.new(0.5, Enum.EasingStyle.Quad)
+TweenService:Create(frame, info, {
+    Position = UDim2.new(0.5, 0, 0.5, 0)
+}):Play()`],
+["Interface","Barre de progression XP","gui bar size progress udim2",`local progress = xp / (level * 100)
+gui.Bar.Size = UDim2.new(progress, 0, 1, 0)`],
+["Animation","Charger et jouer une animation","animation animator humanoid track",`local humanoid = player.Character:FindFirstChild("Humanoid")
+local anim = Instance.new("Animation")
+anim.AnimationId = "rbxassetid://1234567890"
+
+local track = humanoid:LoadAnimation(anim)
+track:Play()
+track.Stopped:Connect(function()
+    print("Animation terminée !")
+end)`],
+["Sécurité","Vérifier un RemoteEvent (anti-exploit)","anti cheat exploit valider type sécurité",`RemoteEvent.OnServerEvent:Connect(function(player, action)
+    if not player:IsDescendantOf(game.Players) then return end
+    if typeof(action) ~= "string" then return end
+    if action == "Buy" then
+        -- Vérifier les conditions...
+    end
+end)`],
+["IA / NPC","Pathfinding (NPC qui poursuit)","pathfinding npc ia suivre moveto",`local PathfindingService = game:GetService("PathfindingService")
+
+local function moveToPlayer(npc, player)
+    local path = PathfindingService:CreatePath()
+    path:ComputeAsync(npc.HumanoidRootPart.Position,
+        player.Character.HumanoidRootPart.Position)
+    if path.Status == Enum.PathStatus.Success then
+        for _, wp in ipairs(path:GetWaypoints()) do
+            npc.Humanoid:MoveTo(wp.Position)
+            npc.Humanoid.MoveToFinished:Wait()
+        end
+    end
+end`],
+["Systèmes","Niveaux et XP","xp level niveau progression",`local function AddXP(player, amount)
+    local stats = player:FindFirstChild("leaderstats")
+    if not stats then return end
+    local xp, level = stats.XP.Value, stats.Level.Value
+
+    xp += amount
+    while xp >= level * 100 do
+        xp -= level * 100
+        level += 1
+    end
+    stats.XP.Value = xp
+    stats.Level.Value = level
+end`],
+["Systèmes","Système de manches (rounds)","round manche partie jeu fin",`local round = 1
+local maxRounds = 3
+
+local function StartRound()
+    round += 1
+    game.ReplicatedStorage.RoundUpdate:FireAllClients(round)
+    task.wait(10)
+    if round <= maxRounds then
+        StartRound()
+    else
+        print("Fin de la partie")
+    end
+end`],
+["Systèmes","Système de quêtes","quest mission objectif récompense",`local quests = {
+    {Name = "Collecter 10 pièces", Goal = 10},
+    {Name = "Atteindre le niveau 5", Goal = 5}
+}
+
+local function checkQuest(player, questId, progress)
+    local quest = quests[questId]
+    if progress >= quest.Goal then
+        print("Quête terminée !")
+        -- Récompense ici
+    end
+end`],
+["Systèmes","Boutique : acheter un objet","shop acheter prix monnaie inventaire",`local function BuyItem(player, itemId, price)
+    local stats = player:FindFirstChild("leaderstats")
+    if not stats then return end
+    if stats.Coins.Value >= price then
+        stats.Coins.Value -= price
+        -- donner l'objet à player
+    else
+        warn("Pas assez de pièces")
+    end
+end`],
+["Monétisation","Achat de Robux (MarketplaceService)","gamepass robux developer product purchase",`local MarketplaceService = game:GetService("MarketplaceService")
+
+MarketplaceService:PromptPurchase(player, 12345678)
+
+MarketplaceService.ProcessReceipt = function(receiptInfo)
+    -- Récompense après achat
+    return Enum.ProductPurchaseDecision.PurchaseGranted
+end`],
+["Modules","ModuleScript et require","module require organiser",`-- ModuleScript : PlayerData
+local M = {}
+
+function M.GetData(player)
+    return {
+        Coins = player.leaderstats.Coins.Value,
+        Level = player.leaderstats.Level.Value
+    }
+end
+
+return M
+
+-- Autre script
+local PlayerData = require(game.ReplicatedStorage.PlayerData)
+print(PlayerData.GetData(player).Coins)`],
+["Optimisation","safeCall et mesure du temps","debug erreur pcall heartbeat performance profiling",`local function safeCall(func, ...)
+    local success, result = pcall(func, ...)
+    if success then
+        return result
+    else
+        warn("Erreur :", result)
+        return nil
+    end
+end
+
+game:GetService("RunService").Heartbeat:Connect(function()
+    local start = tick()
+    -- Code à mesurer
+    print("Temps d'exécution :", tick() - start)
+end)`]
+];
+const n=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const cats=["Tout",...new Set(D.map(d=>d[0]))];
+let cat="Tout";
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function hl(t,ws){let h=esc(t);const nt=n(t);const r=[];
+ ws.forEach(w=>{let i=nt.indexOf(w);while(i>-1){r.push([i,i+w.length]);i=nt.indexOf(w,i+w.length)}});
+ if(!r.length)return h;r.sort((a,b)=>a[0]-b[0]);const m=[];
+ r.forEach(x=>{const l=m[m.length-1];if(l&&x[0]<=l[1])l[1]=Math.max(l[1],x[1]);else m.push([...x])});
+ let o="",p=0;m.forEach(([a,b])=>{o+=esc(t.slice(p,a))+"<mark>"+esc(t.slice(a,b))+"</mark>";p=b});return o+esc(t.slice(p))}
+function render(){
+ const ws=n($("q").value).split(/\s+/).filter(Boolean);
+ const res=D.filter(d=>(cat==="Tout"||d[0]===cat)&&ws.every(w=>n(d.join(" ")).includes(w)));
+ $("cnt").textContent=res.length+" code"+(res.length>1?"s":"")+" trouvé"+(res.length>1?"s":"");
+ $("list").innerHTML=res.length?"":'<div class="no">Aucun résultat 😕 Essaie un autre mot-clé.</div>';
+ res.forEach(d=>{const c=document.createElement("div");c.className="card";
+  c.innerHTML='<div class="ch"><div><small>'+esc(d[0])+'</small><b>'+hl(d[1],ws)+'</b></div><button class="cp">Copier</button></div><pre></pre>';
+  c.querySelector("pre").textContent=d[3];
+  c.querySelector(".cp").onclick=async e=>{const b=e.target;try{await navigator.clipboard.writeText(d[3]);b.textContent="Copié ✓"}catch(x){const r=document.createRange();r.selectNodeContents(c.querySelector("pre"));getSelection().removeAllRanges();getSelection().addRange(r);b.textContent="Sélectionné"}setTimeout(()=>b.textContent="Copier",1500)};
+  $("list").appendChild(c)})}
+cats.forEach(c=>{const b=document.createElement("button");b.className="chip"+(c===cat?" on":"");b.textContent=c;
+ b.onclick=()=>{cat=c;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));render()};$("chips").appendChild(b)});
+$("q").oninput=render;
+$("th").onclick=()=>{const d=document.documentElement,dark=d.dataset.theme?d.dataset.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;d.dataset.theme=dark?"light":"dark"};
+render();
+</script>
+</body>
+</html>
